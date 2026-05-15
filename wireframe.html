@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>two2.jp リニューアル ワイヤーフレーム</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    background: #f0f0f0;
+    color: #222;
+    font-size: 14px;
+  }
+
+  /* ---- ページ切り替えタブ ---- */
+  .tab-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #222;
+    display: flex;
+    gap: 2px;
+    padding: 8px 16px;
+    align-items: center;
+  }
+  .tab-bar span {
+    color: #aaa;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+  .tab {
+    background: #444;
+    color: #ccc;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .tab.active {
+    background: #fff;
+    color: #222;
+    font-weight: bold;
+  }
+
+  /* ---- ビューモード切り替え ---- */
+  .view-bar {
+    background: #333;
+    display: flex;
+    gap: 2px;
+    padding: 4px 16px;
+    justify-content: flex-end;
+  }
+  .view-btn {
+    background: #555;
+    color: #ccc;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .view-btn.active {
+    background: #888;
+    color: #fff;
+  }
+
+  /* ---- キャンバス ---- */
+  .canvas {
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ---- ブラウザ枠 ---- */
+  .browser {
+    background: #fff;
+    border: 2px solid #999;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 960px;
+    transition: max-width 0.3s;
+  }
+  .browser.sp {
+    max-width: 375px;
+  }
+  .browser-bar {
+    background: #ddd;
+    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    border-bottom: 1px solid #bbb;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .url-bar {
+    flex: 1;
+    background: #fff;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: #666;
+    margin-left: 8px;
+  }
+
+  /* ---- ページ本体 ---- */
+  .page { background: #fff; }
+
+  /* ---- ワイヤーパーツ ---- */
+  .wf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .wf-logo {
+    background: #ccc;
+    width: 80px;
+    height: 24px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #888;
+    font-weight: bold;
+  }
+  .wf-nav {
+    display: flex;
+    gap: 24px;
+  }
+  .wf-nav a {
+    font-size: 11px;
+    color: #666;
+    text-decoration: none;
+    letter-spacing: 0.1em;
+  }
+
+  /* INTRO */
+  .wf-intro {
+    position: relative;
+    background: #e8e8e8;
+    height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .wf-intro.sp { height: 320px; }
+  .wf-image-placeholder {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg, #ddd, #ddd 10px, #e8e8e8 10px, #e8e8e8 20px
+    );
+    opacity: 0.5;
+  }
+  .wf-intro-content {
+    position: relative;
+    text-align: center;
+    z-index: 1;
+  }
+  .wf-tagline {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+  .wf-tagline.sp { font-size: 20px; }
+
+  /* セクション */
+  .wf-section {
+    padding: 48px 32px;
+    border-bottom: 1px solid #eee;
+  }
+  .wf-section.sp { padding: 32px 20px; }
+  .wf-section-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #999;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  /* カード */
+  .wf-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .wf-cards.sp { grid-template-columns: 1fr; }
+  .wf-card {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .wf-card-img {
+    background: repeating-linear-gradient(
+      45deg, #ddd, #ddd 6px, #e8e8e8 6px, #e8e8e8 12px
+    );
+    aspect-ratio: 3/2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #999;
+  }
+  .wf-card-body {
+    padding: 16px;
+  }
+  .wf-card-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: #999;
+    margin-bottom: 6px;
+  }
+  .wf-card-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+  }
+
+  /* 数字セクション */
+  .wf-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    text-align: center;
+  }
+  .wf-numbers.sp { grid-template-columns: 1fr 1fr; }
+  .wf-number-item {
+    padding: 16px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+  }
+  .wf-number-big {
+    font-size: 36px;
+    font-weight: bold;
+    color: #ccc;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  /* NEWS */
+  .wf-news-list { display: flex; flex-direction: column; gap: 12px; }
+  .wf-news-item {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .wf-news-date { font-size: 11px; color: #999; white-space: nowrap; }
+  .wf-news-title { font-size: 13px; color: #555; }
+
+  /* CTA */
+  .wf-cta {
+    background: #f5f5f5;
+    padding: 64px 32px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+  }
+  .wf-cta.sp { padding: 40px 20px; }
+  .wf-cta-btn {
+    display: inline-block;
+    margin-top: 24px;
+    background: #333;
+    color: #fff;
+    padding: 12px 32px;
+    border-radius: 2px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  /* フッター */
+  .wf-footer {
+    background: #222;
+    color: #888;
+    padding: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+  .wf-footer.sp { flex-direction: column; gap: 16px; text-align: center; }
+  .wf-footer-nav { display: flex; gap: 20px; }
+  .wf-footer-nav a { color: #888; text-decoration: none; font-size: 11px; }
+
+  /* ---- アノテーション ---- */
+  .anno {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: #856404;
+    margin-top: 8px;
+  }
+  .anno-confirm {
+    background: #d1ecf1;
+    border-color: #17a2b8;
+    color: #0c5460;
+  }
+  .anno-done {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .anno-icon { font-size: 12px; }
+  .anno-block {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* テキストプレースホルダー */
+  .wf-text-ph {
+    background: #f0f0f0;
+    border-radius: 3px;
+    color: #aaa;
+    font-size: 12px;
+    padding: 6px 10px;
+    margin: 6px 0;
+  }
+  .wf-text-ph.large {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wf-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .wf-line {
+    background: #e8e8e8;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .wf-line.short { width: 60%; }
+  .wf-line.medium { width: 80%; }
+
+  /* セクションタイトルバー */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .section-name {
+    font-weight: bold;
+    font-size: 13px;
+    color: #444;
+    border-left: 3px solid #999;
+    padding-left: 8px;
+  }
+
+  /* 非表示 */
+  .page-about, .page-contact { display: none; }
+</style>
+</head>
+<body>
+
+<!-- タブバー -->
+<div class="tab-bar">
+  <span>ページ：</span>
+  <button class="tab active" onclick="showPage('top')">トップ</button>
+  <button class="tab" onclick="showPage('about')">ABOUT</button>
+  <button class="tab" onclick="showPage('contact')">CONTACT</button>
+</div>
+
+<!-- ビュー切り替え -->
+<div class="view-bar">
+  <button class="view-btn active" onclick="setView('pc')">PC</button>
+  <button class="view-btn" onclick="setView('sp')">SP（スマホ）</button>
+</div>
+
+<!-- キャンバス -->
+<div class="canvas">
+  <div class="browser" id="browser">
+    <div class="browser-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="url-bar">two2.jp</div>
+    </div>
+
+    <!-- ===== トップページ ===== -->
+    <div class="page page-top">
+
+      <!-- ヘッダー -->
+      <div class="wf-header">
+        <div class="wf-logo">TWO</div>
+        <nav class="wf-nav">
+          <a href="#">ABOUT</a>
+          <a href="#">PROJECTS</a>
+          <a href="#">NEWS</a>
+          <a href="#">CONTACT</a>
+        </nav>
+      </div>
+
+      <!-- INTRO -->
+      <div class="wf-intro" id="intro">
+        <div class="wf-image-placeholder"></div>
+        <div class="wf-intro-content">
+          <div class="wf-tagline" id="tagline">欲しいものは、いつも2つある。</div>
+          <div class="wf-text-ph large" style="min-width:300px;">サブコピー（2〜3行）</div>
+          <div class="anno-block" style="justify-content:center">
+            <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成（社長確認必要）</span>
+            <span class="anno anno-confirm"><span class="anno-icon">🖼</span>背景ビジュアル要検討</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="wf-section" id="projects">
+        <div class="section-header">
+          <div class="section-name">PROJECTS</div>
+        </div>
+        <div class="wf-section-label">PROJECTS</div>
+        <div class="wf-cards" id="cards">
+
+          <!-- 2foods -->
+          <div class="wf-card">
+            <div class="wf-card-img">画像（3:2）</div>
+            <div class="wf-card-body">
+              <div class="wf-card-label">FOOD</div>
+              <div class="wf-card-title">2foods</div>
+              <div class="wf-lines">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+              </div>
+              <div class="anno-block">
+                <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成</span>
+                <span class="anno anno-confirm"><span class="anno-icon">❓</span>ファンクショナルフード掲載可否を確認</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind X -->
+          <div class="wf-card">
+            <div class="wf-card-img">画像（3:2）</div>
+            <div class="wf-card-body">
+              <div class="wf-card-label">BRAND BUSINESS</div>
+              <div class="wf-card-title">Behind X</div>
+              <div class="wf-lines">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+              </div>
+              <div class="anno-block">
+                <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成（AI活用に触れる）</span>
+                <span class="anno anno-confirm"><span class="anno-icon">🖼</span>ビジュアル素材を確認</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 実績・数字（任意） -->
+      <div class="wf-section" id="numbers">
+        <div class="section-header">
+          <div class="section-name">実績・数字 <span style="font-size:11px;color:#999;font-weight:normal;">（数字が揃わなければ省略可）</span></div>
+        </div>
+        <div class="wf-numbers" id="numbers-grid">
+          <div class="wf-number-item">
+            <div class="wf-number-big">000</div>
+            <div class="wf-text-ph">数字の説明</div>
+          </div>
+          <div class="wf-number-item">
+            <div class="wf-number-big">000</div>
+            <div class="wf-text-ph">数字の説明</div>
+          </div>
+          <div class="wf-number-item">
+            <div class="wf-number-big">000</div>
+            <div class="wf-text-ph">数字の説明</div>
+          </div>
+        </div>
+        <div class="anno-block" style="margin-top:12px;">
+          <span class="anno anno-confirm"><span class="anno-icon">❓</span>何の数字を使うか要確認（社長）</span>
+        </div>
+      </div>
+
+      <!-- NEWS -->
+      <div class="wf-section" id="news">
+        <div class="section-header">
+          <div class="section-name">NEWS</div>
+          <span class="anno anno-done">そのまま流用</span>
+        </div>
+        <div class="wf-news-list">
+          <div class="wf-news-item">
+            <div class="wf-news-date">2026.05.00</div>
+            <div class="wf-news-title">ニュースタイトルが入ります</div>
+          </div>
+          <div class="wf-news-item">
+            <div class="wf-news-date">2026.04.00</div>
+            <div class="wf-news-title">ニュースタイトルが入ります</div>
+          </div>
+          <div class="wf-news-item">
+            <div class="wf-news-date">2026.03.00</div>
+            <div class="wf-news-title">ニュースタイトルが入ります</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="wf-cta" id="cta">
+        <div class="section-header" style="justify-content:center;flex-direction:column;gap:4px;">
+          <div class="section-name" style="border:none;">CTA（問い合わせ誘導）</div>
+        </div>
+        <div class="wf-text-ph large" style="max-width:400px;margin:0 auto;">見出しコピー（1行）</div>
+        <div class="wf-lines" style="max-width:360px;margin:12px auto;">
+          <div class="wf-line" style="width:100%"></div>
+          <div class="wf-line medium" style="margin:0 auto;"></div>
+        </div>
+        <div class="wf-cta-btn">お問い合わせはこちら</div>
+        <div class="anno-block" style="justify-content:center;margin-top:16px;">
+          <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成</span>
+        </div>
+      </div>
+
+      <!-- フッター -->
+      <div class="wf-footer" id="footer">
+        <div class="wf-logo" style="background:#444;color:#888;">TWO</div>
+        <nav class="wf-footer-nav">
+          <a href="#">ABOUT</a>
+          <a href="#">PROJECTS</a>
+          <a href="#">NEWS</a>
+          <a href="#">CONTACT</a>
+        </nav>
+        <div>© 2026 TWO Inc. <span class="anno anno-done" style="margin-left:8px;">年号修正</span></div>
+      </div>
+
+    </div><!-- /page-top -->
+
+    <!-- ===== ABOUTページ ===== -->
+    <div class="page page-about">
+
+      <div class="wf-header">
+        <div class="wf-logo">TWO</div>
+        <nav class="wf-nav">
+          <a href="#"><strong>ABOUT</strong></a>
+          <a href="#">PROJECTS</a>
+          <a href="#">NEWS</a>
+          <a href="#">CONTACT</a>
+        </nav>
+      </div>
+
+      <!-- ページヒーロー -->
+      <div class="wf-intro" style="height:240px;" id="about-hero">
+        <div class="wf-image-placeholder"></div>
+        <div class="wf-intro-content">
+          <div style="font-size:32px;font-weight:bold;color:#333;letter-spacing:0.2em;">ABOUT</div>
+          <div class="wf-text-ph" style="margin-top:12px;min-width:200px;">サブキャッチ（1行）</div>
+          <div class="anno-block" style="justify-content:center;margin-top:8px;">
+            <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TWOについて -->
+      <div class="wf-section">
+        <div class="section-header">
+          <div class="section-name">TWO Inc.について</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;" id="about-grid">
+          <div>
+            <div class="wf-lines">
+              <div class="wf-line" style="width:100%"></div>
+              <div class="wf-line medium"></div>
+              <div class="wf-line" style="width:100%"></div>
+              <div class="wf-line medium"></div>
+              <div class="wf-line short"></div>
+            </div>
+            <div class="anno-block">
+              <span class="anno"><span class="anno-icon">✏️</span>要テキスト作成（ビジョン・食のイノベーションカンパニー）</span>
+            </div>
+          </div>
+          <div>
+            <div class="wf-card-img" style="aspect-ratio:4/3;border-radius:4px;">写真</div>
+            <div class="anno-block">
+              <span class="anno anno-confirm"><span class="anno-icon">🖼</span>写真素材を確認</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 代表プロフィール -->
+      <div class="wf-section" style="background:#fff8f8;">
+        <div class="section-header">
+          <div class="section-name">代表プロフィール</div>
+          <span class="anno" style="background:#fde;border-color:#c66;color:#933;">⚠️ 削除方向（社長確認済み）</span>
+        </div>
+        <div style="color:#bbb;font-size:12px;padding:16px;border:1px dashed #ddd;border-radius:4px;text-align:center;">
+          このセクションは削除予定。<br>残す場合は「食のイノベーションカンパニー」らしい内容に書き直し。
+        </div>
+        <div class="anno-block">
+          <span class="anno"><span class="anno-icon">✏️</span>残す場合は要テキスト作成</span>
+        </div>
+      </div>
+
+      <!-- 会社概要 -->
+      <div class="wf-section">
+        <div class="section-header">
+          <div class="section-name">会社概要</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:10px 0;color:#999;width:140px;">社名</td>
+            <td style="padding:10px 0;">TWO Inc.</td>
+          </tr>
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:10px 0;color:#999;">設立</td>
+            <td style="padding:10px 0;">
+              <span class="wf-text-ph" style="display:inline-block;">要確認</span>
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:10px 0;color:#999;">所在地</td>
+            <td style="padding:10px 0;">
+              <span class="wf-text-ph" style="display:inline-block;">要確認</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:10px 0;color:#999;">事業内容</td>
+            <td style="padding:10px 0;">
+              <span class="wf-text-ph" style="display:inline-block;">要テキスト作成（表現の確認が必要）</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- フッター -->
+      <div class="wf-footer">
+        <div class="wf-logo" style="background:#444;color:#888;">TWO</div>
+        <nav class="wf-footer-nav">
+          <a href="#">ABOUT</a><a href="#">PROJECTS</a><a href="#">NEWS</a><a href="#">CONTACT</a>
+        </nav>
+        <div>© 2026 TWO Inc.</div>
+      </div>
+
+    </div><!-- /page-about -->
+
+    <!-- ===== CONTACTページ ===== -->
+    <div class="page page-contact">
+
+      <div class="wf-header">
+        <div class="wf-logo">TWO</div>
+        <nav class="wf-nav">
+          <a href="#">ABOUT</a><a href="#">PROJECTS</a><a href="#">NEWS</a>
+          <a href="#"><strong>CONTACT</strong></a>
+        </nav>
+      </div>
+
+      <div class="wf-section" style="max-width:600px;margin:0 auto;">
+        <div style="font-size:24px;font-weight:bold;letter-spacing:0.2em;margin-bottom:32px;">CONTACT</div>
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div>
+            <div style="font-size:11px;color:#999;margin-bottom:6px;">お名前</div>
+            <div style="border:1px solid #ddd;border-radius:3px;height:40px;background:#fafafa;"></div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#999;margin-bottom:6px;">会社名</div>
+            <div style="border:1px solid #ddd;border-radius:3px;height:40px;background:#fafafa;"></div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#999;margin-bottom:6px;">メールアドレス</div>
+            <div style="border:1px solid #ddd;border-radius:3px;height:40px;background:#fafafa;"></div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#999;margin-bottom:6px;">お問い合わせ内容</div>
+            <div style="border:1px solid #ddd;border-radius:3px;height:120px;background:#fafafa;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div class="wf-cta-btn">送信する</div>
+          </div>
+        </div>
+        <div class="anno-block" style="margin-top:20px;">
+          <span class="anno anno-done">現行のまま流用</span>
+        </div>
+      </div>
+
+      <div class="wf-footer">
+        <div class="wf-logo" style="background:#444;color:#888;">TWO</div>
+        <nav class="wf-footer-nav">
+          <a href="#">ABOUT</a><a href="#">PROJECTS</a><a href="#">NEWS</a><a href="#">CONTACT</a>
+        </nav>
+        <div>© 2026 TWO Inc.</div>
+      </div>
+
+    </div><!-- /page-contact -->
+
+  </div><!-- /browser -->
+</div><!-- /canvas -->
+
+<script>
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+    document.querySelector('.page-' + name).style.display = 'block';
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function setView(mode) {
+    const browser = document.getElementById('browser');
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    if (mode === 'sp') {
+      browser.classList.add('sp');
+      // SP用クラス切り替え
+      document.getElementById('cards').classList.add('sp');
+      document.getElementById('numbers-grid').classList.add('sp');
+      document.getElementById('intro').classList.add('sp');
+      document.getElementById('tagline').classList.add('sp');
+      document.getElementById('cta').classList.add('sp');
+      document.getElementById('footer').classList.add('sp');
+      if (document.getElementById('about-grid')) {
+        document.getElementById('about-grid').style.gridTemplateColumns = '1fr';
+      }
+    } else {
+      browser.classList.remove('sp');
+      document.getElementById('cards').classList.remove('sp');
+      document.getElementById('numbers-grid').classList.remove('sp');
+      document.getElementById('intro').classList.remove('sp');
+      document.getElementById('tagline').classList.remove('sp');
+      document.getElementById('cta').classList.remove('sp');
+      document.getElementById('footer').classList.remove('sp');
+      if (document.getElementById('about-grid')) {
+        document.getElementById('about-grid').style.gridTemplateColumns = '1fr 1fr';
+      }
+    }
+  }
+
+  // 初期表示
+  document.querySelector('.page-top').style.display = 'block';
+</script>
+</body>
+</html>
